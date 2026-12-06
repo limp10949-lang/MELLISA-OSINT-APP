@@ -1,1 +1,107 @@
-
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MELLISA OSINT</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#06130e;color:#e5f5eb;font-family:Arial,sans-serif}
+header{background:#0d281c;padding:25px;border-bottom:1px solid #286044}
+h1{color:#39df8a;margin:0}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:12px}
+button{background:#123b29;color:white;border:1px solid #28734b;padding:12px;border-radius:9px;cursor:pointer}
+button:hover{background:#1b6040}
+main{padding:16px;max-width:850px;margin:auto}
+section{display:none;background:#0d2118;padding:18px;border:1px solid #204b35;border-radius:12px;margin:12px 0}
+section.active{display:block}
+input,textarea{width:100%;padding:13px;margin:10px 0;background:#07170f;color:white;border:1px solid #286044;border-radius:8px}
+.action{width:100%;margin-top:8px}
+.result{padding:12px;background:#102e20;border-radius:8px;margin-top:12px;white-space:pre-line}
+</style>
+</head>
+<body>
+<header>
+<h1>MELLISA OSINT</h1>
+<p>Платформа разведки по открытым источникам</p>
+</header>
+<nav>
+<button onclick="show('home')">Главная</button>
+<button onclick="show('search')">OSINT-поиск</button>
+<button onclick="show('links')">Проверка ссылок</button>
+<button onclick="show('fraud')">Антимошенник</button>
+<button onclick="show('learn')">Обучение</button>
+</nav>
+<main>
+<section id="home" class="active">
+<h2>Добро пожаловать в MELLISA OSINT</h2>
+<p>Инструменты для работы с открытой информацией.</p>
+<p>Выбери раздел в меню.</p>
+</section>
+<section id="search">
+<h2>OSINT-поиск</h2>
+<input id="query" placeholder="Введи поисковый запрос">
+<button class="action" onclick="searchWeb('https://www.google.com/search?q=')">Искать в Google</button>
+<button class="action" onclick="searchWeb('https://www.bing.com/search?q=')">Искать в Bing</button>
+<button class="action" onclick="searchWeb('https://duckduckgo.com/?q=')">Искать в DuckDuckGo</button>
+</section>
+<section id="links">
+<h2>Проверка ссылок</h2>
+<input id="url" placeholder="Вставь подозрительную ссылку">
+<button class="action" onclick="checkUrl()">Проверить</button>
+<div id="urlResult" class="result">Результат появится здесь.</div>
+<p><small>Это базовая проверка адреса, а не полноценное сканирование сайта.</small></p>
+</section>
+<section id="fraud">
+<h2>Антимошенник</h2>
+<textarea id="message" rows="5" placeholder="Вставь подозрительное сообщение"></textarea>
+<button class="action" onclick="checkMessage()">Анализировать</button>
+<div id="fraudResult" class="result"></div>
+</section>
+<section id="learn">
+<h2>Обучение OSINT</h2>
+<h3>Что такое OSINT?</h3>
+<p>OSINT — сбор и анализ информации из открытых источников.</p>
+<h3>Основные правила</h3>
+<ul>
+<li>Используй законно доступные источники.</li>
+<li>Проверяй данные по нескольким источникам.</li>
+<li>Не открывай подозрительные ссылки.</li>
+<li>Не публикуй чужие личные данные.</li>
+<li>Не доверяй непроверенным сообщениям.</li>
+</ul>
+</section>
+</main>
+<script>
+function show(id){
+ document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+}
+function searchWeb(base){
+ const q=document.getElementById('query').value.trim();
+ if(!q){alert('Введи запрос');return;}
+ window.open(base+encodeURIComponent(q),'_blank');
+}
+function checkUrl(){
+ const value=document.getElementById('url').value.trim();
+ const out=document.getElementById('urlResult');
+ if(!value){out.textContent='Вставь ссылку.';return;}
+ try{
+  const u=new URL(value);
+  const risks=[];
+  if(u.protocol!=='https:')risks.push('Нет HTTPS.');
+  if(u.username||u.password)risks.push('В адресе есть данные авторизации.');
+  if(u.hostname.includes('xn--'))risks.push('Возможен домен с похожими символами.');
+  if(/^\d+\.\d+\.\d+\.\d+$/.test(u.hostname))risks.push('Используется IP-адрес.');
+  out.textContent=risks.length?'Обнаружены признаки риска:\n'+risks.join('\n'):'Явные признаки из базового списка не обнаружены. Это не гарантия безопасности.';
+ }catch(e){out.textContent='Некорректная ссылка.';}
+}
+function checkMessage(){
+ const value=document.getElementById('message').value.toLowerCase();
+ const words=['срочно','переведи деньги','код из смс','пароль','выиграли','приз','подтвердите карту','перейдите по ссылке','гарантированный доход'];
+ const found=words.filter(w=>value.includes(w));
+ document.getElementById('fraudResult').textContent=found.length?'Возможные признаки мошенничества:\n'+found.join(', '):'Совпадений с типичными признаками не найдено. Это не гарантирует безопасность сообщения.';
+}
+</script>
+</body>
+</html>
